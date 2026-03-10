@@ -1,0 +1,57 @@
+﻿@model ZapatillaUniqueModel
+
+@{
+    int primero = 1;
+    int anterior = (int)ViewData["ANTERIOR"];
+    int siguiente = (int)ViewData["SIGUIENTE"];
+    int ultimo = (int)ViewData["ULTIMO"];
+}
+
+<h1>Detalles de la zapatilla</h1>
+
+<ul class="list-group mb-4">
+    <li class="list-group-item list-group-item-info">Nombre: @Model.Zapatilla.Nombre</li>
+    <li class="list-group-item list-group-item-info">Descripción: @Model.Zapatilla.Descripcion</li>
+    <li class="list-group-item list-group-item-info">Precio: @Model.Zapatilla.Precio</li>
+</ul>
+
+<hr />
+<div id="navegacion-ajax">
+    <ul class="list-group list-group-horizontal mb-3">
+        <li class="list-group-item">
+            <a href="#" onclick="cargarImagen(@primero);;">Primero</a>
+        </li>
+        <li class="list-group-item">
+            <a href="#" onclick="cargarImagen(@anterior);;">Anterior</a>
+        </li>
+        <li class="list-group-item">
+            <a href="#" onclick="cargarImagen(@siguiente); ;">Siguiente</a>
+        </li>
+        <li class="list-group-item">
+            <a href="#" onclick="cargarImagen(@ultimo);;">Último</a>
+        </li>
+    </ul>
+</div>
+<hr />
+<div id="contenido-ajax">
+    <ul class="list-group">
+        @if (Model.Imagen != null)
+        {
+            <img src="@Model.Imagen.Imagen" style="width:250px;height:250px" />
+        }
+    </ul>
+</div>
+
+@section Scripts {
+    <script>
+        function cargarImagen(posicion) {
+            fetch('/Zapatillas/DetailsUnicoAjax?posicion=' + posicion + '&idproducto=@Model.Zapatilla.IdProducto')
+                .then(r => r.text())
+                .then(html => {
+                    const doc = new DOMParser().parseFromString(html, 'text/html');
+                    document.getElementById('contenido-ajax').innerHTML = doc.querySelector('#contenido-ajax').innerHTML;
+                    document.getElementById('navegacion-ajax').innerHTML = doc.querySelector('#navegacion-ajax').innerHTML;
+                });
+        }
+    </script>
+}
